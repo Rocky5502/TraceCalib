@@ -4,7 +4,6 @@ from pathlib import Path
 
 from tracecalib.config import load_yaml
 
-
 REQUIRED = [
     Path("configs/datasets.yaml"),
     Path("configs/models.yaml"),
@@ -14,6 +13,7 @@ REQUIRED = [
     Path("configs/experiments/pilot.yaml"),
     Path("configs/experiments/study.yaml"),
     Path("configs/experiments/rq5.yaml"),
+    Path("configs/experiments/api_portability.yaml"),
 ]
 
 
@@ -42,7 +42,17 @@ def main() -> None:
     if len(targets) < 3:
         raise RuntimeError("RQ5 requires at least three frozen local target families")
     if rq5.get("api_portability", {}).get("provider_ranking_is_objective"):
-        raise RuntimeError("RQ5 API tier must remain a portability study, not a provider leaderboard")
+        raise RuntimeError(
+            "RQ5 API tier must remain a portability study, not a provider leaderboard"
+        )
+
+    api = load_yaml("configs/experiments/api_portability.yaml")
+    if api.get("execution_gates", {}).get("billable_smoke_before_gates"):
+        raise RuntimeError("Billable API smoke calls must remain blocked before protocol freeze")
+    if api.get("request_contract", {}).get("provider_specific_parameters_allowed"):
+        raise RuntimeError("Primary API portability runs require a common request contract")
+    if api.get("budget", {}).get("stop_check") != "before_each_request":
+        raise RuntimeError("API budget ceiling must be checked before every request")
 
     print("Configuration validation complete: RQ1-RQ5 present and PRE_FREEZE guards intact.")
 

@@ -1,0 +1,94 @@
+name: rq3_selective_control_v1
+status: IMPLEMENTED_NOT_FROZEN
+protocol_dependency: swebench-core-v1.5-amendment-03-context-screening
+
+policies:
+  - always_continue
+  - fixed_retry
+  - test_failure_only_repair
+  - final_confidence_abstention
+  - stage_blind_conformal
+  - random_matched_budget
+  - matched_more_compute
+  - tracecalib_stage_aware
+  - oracle_stage_controller
+
+policy_rules:
+  tuning_partitions: [train, calibration]
+  test_outcome_tuning_allowed: false
+  test_outcomes_sealed_until_evaluation: true
+  oracle_stage_controller:
+    deployable: false
+    role: headroom_only
+  thresholds:
+    source: frozen_calibration_artifact
+    values: NOT_YET_CALIBRATED
+  random_matched_budget:
+    source: frozen_calibration_intervention_rate_and_seed
+    values: NOT_YET_CALIBRATED
+
+stage_actions:
+  specification: clarify_specification
+  retrieval: broaden_retrieval
+  planning: replan
+  generation: regenerate
+  execution: reexecute
+  repair: targeted_repair
+  other: more_compute
+
+cost_contract:
+  dimensions:
+    - input_tokens
+    - output_tokens
+    - tests
+    - wall_seconds
+    - provider_cost_usd
+    - local_gpu_seconds
+    - local_cpu_seconds
+  vectors:
+    source: frozen_before_sealed_evaluation
+    values: NOT_YET_FROZEN
+  matched_budget_relative_tolerance: 0.05
+
+calibration_readiness:
+  # Freeze only after at least 90% of the already-frozen train and calibration
+  # populations are valid. This is evaluated against the frozen 1,440-cell plan,
+  # not against whichever runs happen to finish first.
+  minimum_valid_fraction: 0.90
+  minimum_logical_task_fraction: 0.90
+  require_all_planned_repositories: true
+  require_all_model_agent_pairs: true
+  require_all_conditions: true
+  require_both_outcome_classes: true
+  required_fit_partitions: [train]
+  required_threshold_partition: calibration
+
+candidate_selection:
+  # Candidate grids are fixed before the eligible population is complete. Values
+  # remain candidates until the readiness gate passes and an immutable calibration
+  # artifact is hashed.
+  risk_threshold_grid: [0.50, 0.60, 0.70, 0.80, 0.90]
+  final_confidence_threshold_grid: [0.10, 0.20, 0.30, 0.40, 0.50]
+  stage_confidence_threshold_grid: [0.40, 0.50, 0.60, 0.70, 0.80]
+  minimum_stage_precision: 0.70
+  binary_threshold_objective: balanced_accuracy
+  risk_tie_break: highest_threshold
+  final_confidence_tie_break: lowest_threshold
+  random_seed_derivation: sha256_protocol_domain_first_31_bits
+  random_seed_domain: rq3-random-matched-budget-v1
+  intervention_rate_source: calibrated_tracecalib_trigger_rate
+  cost_weight_method: inverse_positive_median_resource_normalization
+
+paired_smoke:
+  source_partition: calibration
+  source_selection: lowest_sha256_run_id_per_agent
+  require_real_adapter_execution_hook: true
+  full_study_execution_or_acceptance_recovery_precludes_execution: true
+
+outputs:
+  - selective_control.long.csv
+  - success_cost_frontier.long.csv
+  - success_cost_area.long.csv
+  - risk_coverage.long.csv
+  - action_effectiveness.long.csv
+  - matched_budget_audit.long.csv

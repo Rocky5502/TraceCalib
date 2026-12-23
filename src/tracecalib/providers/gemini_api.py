@@ -21,7 +21,12 @@ class GeminiProvider(BaseProvider):
             if role == "system":
                 system_text.append(content)
                 continue
-            contents.append({"role": "model" if role == "assistant" else "user", "parts": [{"text": content}]})
+            contents.append(
+                {
+                    "role": "model" if role == "assistant" else "user",
+                    "parts": [{"text": content}],
+                }
+            )
         payload = {
             "contents": contents,
             "generationConfig": {

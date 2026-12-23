@@ -1,5 +1,5 @@
 name: tracecalib_pilot_v1
-purpose: end_to_end_infrastructure_validation
+purpose: frozen_scientific_pilot_gate
 
 benchmark: swebench_verified
 seed: 20260825
@@ -12,7 +12,11 @@ selection:
 local_models:
   - qwen3_8b
   - mistral_7b_instruct_v03
-  - gemma_3_12b_it
+
+optional_model_exclusions:
+  gemma_3_12b_it:
+    reason: gated_weights_unavailable_and_local_deployment_not_validated
+    scope: pilot_only
 
 agents:
   - mini_swe_agent
@@ -22,6 +26,8 @@ conditions:
   - clean
   - ambiguous_specification
   - retrieval_degradation
+
+requested_matrix_cells: 144
 
 api_reference:
   enabled: false

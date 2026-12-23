@@ -1,0 +1,19 @@
+status: PRESPECIFIED_DESIGN_AUDIT
+primary_checkpoint: 0.50
+agent_model_pairs: 6
+additional_seeds: 2
+planning_auc: 0.70
+planning_auc_difference: 0.08
+paired_score_correlation: 0.50
+task_intraclass_correlation: 0.10
+failure_prevalence_scenarios: [0.75, 0.85, 0.9091]
+adequacy:
+  minimum_test_tasks: 30
+  minimum_test_repositories: 4
+  maximum_cluster_adjusted_auc_ci_half_width: 0.15
+  maximum_cluster_adjusted_brier_ci_half_width: 0.08
+guards:
+  - planning approximations are not empirical RQ results
+  - the pilot failure prevalence is adverse planning evidence, not a target to tune against
+  - final intervals use repository-grouped resampling, not these analytic formulas
+  - low paired-comparison power must bound null-result interpretation

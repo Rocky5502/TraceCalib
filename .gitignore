@@ -4,18 +4,25 @@
 !.env.example
 *.pem
 *.key
+API Key.txt
+api key.txt
 
 # Python
 .venv/
+.venv-wsl/
+.venv-harness-wsl/
+.venv-agents-wsl/
 venv/
 __pycache__/
 *.py[cod]
 .pytest_cache/
+.pytest-tmp/
 .mypy_cache/
 .ruff_cache/
 *.egg-info/
 build/
 dist/
+node_modules/
 
 # Models / caches
 models/
@@ -24,8 +31,17 @@ checkpoints/
 .cache/
 hf_cache/
 wandb/
+external/
 
 # Raw data and execution artifacts
+/artifacts/
+/outputs/
+/results/
+/reports/
+/manuscript/
+/overleaf/
+data/manifests/downloaded/
+data/manifests/frozen/
 data/raw/
 data/cache/
 data/repos/
@@ -33,9 +49,21 @@ data/docker/
 data/traces/raw/
 data/aidev/raw/
 artifacts/runs/
+artifacts/private/
 artifacts/logs/
+artifacts/harness_reports/
+artifacts/pilot_servers/
+artifacts/full_study_servers/
+artifacts/rq3/action_smoke_servers/
+artifacts/full_study_progress/
+artifacts/uncertainty_smoke*/
+artifacts/*.log
+artifacts/scientific_pilot_events.jsonl
 results/raw/
 results/predictions/
+logs/
+gold.*.json
+/*.micro-*.json
 
 # Large files
 *.safetensors
@@ -50,3 +78,10 @@ results/predictions/
 Thumbs.db
 .vscode/
 .idea/
+.codex_tmp/
+/tmp/
+
+# Local spreadsheet verification renders
+*.xlsx.inspect.ndjson
+outputs/**/previews/
+outputs/tracecalib-review-aid-import/*.preview.png

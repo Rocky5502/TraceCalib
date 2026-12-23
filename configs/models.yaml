@@ -5,7 +5,8 @@ local_models:
     license: apache-2.0
     deployment: local
     already_present_user_reported: true
-    quantization: auto_after_preflight
+    quantization: bitsandbytes_nf4
+    compute_dtype: bfloat16
     role: primary
 
   mistral_7b_instruct_v03:
@@ -14,18 +15,32 @@ local_models:
     license: apache-2.0
     deployment: local
     already_present_user_reported: true
-    quantization: auto_after_preflight
+    quantization: bitsandbytes_nf4
+    compute_dtype: bfloat16
     role: primary
 
   gemma_3_12b_it:
     model_id: google/gemma-3-12b-it
-    revision: null
+    revision: 96b6f1eccf38110c56df3a15bffe176da04bfd80
     license: gemma
     gated_terms_required: true
     deployment: local_multi_gpu_or_quantized
     already_present_user_reported: false
-    quantization: auto_after_preflight
+    quantization: bitsandbytes_nf4
     role: primary_robustness
+
+  llama_3_1_8b_instruct:
+    model_id: meta-llama/Llama-3.1-8B-Instruct
+    revision: 0e9e39f249a16976918f6564b8830bc894c89659
+    license: llama3.1
+    gated_terms_required: true
+    deployment: local_quantized
+    quantization: bitsandbytes_nf4
+    compute_dtype: bfloat16
+    context_limit: 131072
+    transformers_version_verified: 4.57.6
+    role: post_confirmatory_family_breadth
+    access_verified_utc: 2026-10-04T06:20:25Z
 
 api_reference_models:
   openai:
@@ -41,7 +56,11 @@ api_reference_models:
     role: secondary_reference
 
   deepseek:
-    model_id: deepseek-v4-flash
+    model_id: deepseek-flash
+    documented_served_model: DeepSeek-V4.1-Flash
+    access_date: 2026-09-20
+    amendment_id: rq5-api-deepseek-canonical-endpoint-v1
+    amendment_sha256: d5d202e6ae3f1725ce908a976a7246897fd215d1b52ff180774764e4fb72e096
     provider: deepseek_openai_compatible
     env_key: DEEPSEEK_API_KEY
     role: secondary_reference
@@ -51,6 +70,21 @@ api_reference_models:
     provider: google_gemini
     env_key: GEMINI_API_KEY
     role: secondary_reference
+
+api_post_confirmatory_extensions:
+  siliconflow_cn_family_breadth:
+    provider: siliconflow_openai_compatible
+    base_url: https://api.siliconflow.cn/v1
+    env_key: SILICONFLOW_API_KEY
+    role: post_confirmatory_chinese_provider_family_breadth
+    models:
+      deepseek:
+        model_id: deepseek-ai/DeepSeek-V4-Flash
+      qwen:
+        model_id: Qwen/Qwen3.8-27B
+      glm:
+        model_id: zai-org/GLM-5.3
+    identity_policy: verify_authenticated_models_endpoint_before_first_call
 
 freeze_policy:
   exact_revisions_before_pilot: true

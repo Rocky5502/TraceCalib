@@ -1,0 +1,41 @@
+captured_at_utc: 2026-09-12T16:05:00Z
+source_last_verified_utc: 2026-09-12T16:05:00Z
+source_url: https://doc.zhizengzeng.com/doc-3979947
+billing_method_url: https://doc.zhizengzeng.com/doc-4445433
+gateway_base_url: https://api.zhizengzeng.com/v1
+foreign_provider_multiplier: 1.05
+usd_to_cny_budget_rate: 7.2
+scope:
+  tasks: 20
+  conditions: [clean, ambiguous_specification, retrieval_degradation]
+  agent: mini_swe_agent
+  trajectories_per_model: 60
+  total_trajectories: 240
+  contingency_multiplier: 1.5
+models:
+  gpt-5.6-terra:
+    family: openai
+    currency: USD
+    input_per_million: 2.0
+    output_per_million: 12.0
+    billing_multiplier: 1.05
+  claude-sonnet-5:
+    family: anthropic
+    currency: USD
+    input_per_million: 2.0
+    output_per_million: 15.0
+    billing_multiplier: 1.05
+    note: conservative post-2026-09-01 output price from the gateway snapshot
+  deepseek-v4-flash:
+    family: deepseek
+    currency: CNY
+    input_per_million: 3.0
+    output_per_million: 9.0
+    billing_multiplier: 1.0
+    note: conservative peak of the documented range; no claimed 20% discount applied
+  gemini-3.7-flash:
+    family: google
+    currency: USD
+    input_per_million: 0.75
+    output_per_million: 3.75
+    billing_multiplier: 1.05

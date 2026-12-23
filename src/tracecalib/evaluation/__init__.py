@@ -1,13 +1,66 @@
 """Evaluation utilities for TraceCalib-SE research questions."""
 
-from .metrics import BinaryMetrics, binary_metrics, expected_calibration_error
+from .metrics import (
+    BinaryMetrics,
+    adaptive_calibration_error,
+    binary_metrics,
+    expected_calibration_error,
+    negative_log_likelihood,
+)
+from .rq2 import StageAttributionEvaluation, evaluate_stage_attribution
 from .rq5 import PortabilityRow, summarize_portability, write_portability_outputs
+from .statistics import (
+    MULTIPLE_TESTING_COLUMNS,
+    SENSITIVITY_ANALYSIS_COLUMNS,
+    BootstrapInterval,
+    CliffsDelta,
+    DeLongComparison,
+    PairedComparison,
+    aggregate_repeated_predictions,
+    aggregate_repeated_seed_pairs,
+    apply_holm_to_registry,
+    calibration_confidence_intervals,
+    cliffs_delta,
+    clustered_bootstrap_interval,
+    delong_roc_comparison,
+    holm_adjust,
+    paired_task_comparison,
+    repository_grouped_bootstrap_interval,
+    validate_multiple_testing_registry,
+    validate_sensitivity_analysis_registry,
+    write_multiple_testing_registry,
+    write_sensitivity_analysis_registry,
+)
 
 __all__ = [
     "BinaryMetrics",
+    "BootstrapInterval",
+    "CliffsDelta",
+    "DeLongComparison",
+    "MULTIPLE_TESTING_COLUMNS",
+    "PairedComparison",
     "PortabilityRow",
+    "StageAttributionEvaluation",
+    "SENSITIVITY_ANALYSIS_COLUMNS",
+    "adaptive_calibration_error",
+    "aggregate_repeated_predictions",
+    "aggregate_repeated_seed_pairs",
+    "apply_holm_to_registry",
     "binary_metrics",
+    "calibration_confidence_intervals",
+    "cliffs_delta",
+    "clustered_bootstrap_interval",
+    "delong_roc_comparison",
     "expected_calibration_error",
+    "evaluate_stage_attribution",
+    "holm_adjust",
+    "negative_log_likelihood",
+    "paired_task_comparison",
+    "repository_grouped_bootstrap_interval",
     "summarize_portability",
+    "validate_multiple_testing_registry",
+    "validate_sensitivity_analysis_registry",
+    "write_multiple_testing_registry",
     "write_portability_outputs",
+    "write_sensitivity_analysis_registry",
 ]

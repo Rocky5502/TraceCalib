@@ -1,35 +1,80 @@
 from __future__ import annotations
 
 import argparse
+import importlib.metadata
 import json
+import os
 import platform
 import shutil
 import subprocess
 import sys
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
+from typing import Any
 
 
-def run(cmd: list[str]) -> str | None:
+def run(cmd: list[str]) -> dict[str, Any]:
     try:
-        proc = subprocess.run(cmd, capture_output=True, text=True, timeout=30, check=False)
-    except (FileNotFoundError, subprocess.SubprocessError):
-        return None
-    text = (proc.stdout or proc.stderr).strip()
-    return text or None
+        proc = subprocess.run(cmd, capture_output=True, timeout=30, check=False)
+    except (FileNotFoundError, subprocess.SubprocessError) as exc:
+        return {"available": False, "returncode": None, "output": None, "error": repr(exc)}
+    raw = proc.stdout or proc.stderr
+    text = None
+    if raw:
+        for encoding in ("utf-8", "utf-16-le", sys.getdefaultencoding()):
+            try:
+                candidate = raw.decode(encoding).replace("\x00", "").strip()
+            except UnicodeDecodeError:
+                continue
+            if candidate:
+                text = candidate
+                break
+    return {
+        "available": True,
+        "returncode": proc.returncode,
+        "output": text,
+        "error": None,
+    }
 
 
 def gpu_inventory() -> list[dict[str, str]]:
     query = "index,name,memory.total,driver_version,compute_cap"
-    output = run(["nvidia-smi", f"--query-gpu={query}", "--format=csv,noheader,nounits"])
-    if not output:
+    result = run(["nvidia-smi", f"--query-gpu={query}", "--format=csv,noheader,nounits"])
+    output = result["output"] if result["returncode"] == 0 else None
+    if not isinstance(output, str):
         return []
     rows = []
     for line in output.splitlines():
         values = [item.strip() for item in line.split(",")]
         if len(values) >= 5:
-            rows.append({"index": values[0], "name": values[1], "memory_mib": values[2], "driver": values[3], "compute_capability": values[4]})
+            rows.append(
+                {
+                    "index": values[0],
+                    "name": values[1],
+                    "memory_mib": values[2],
+                    "driver": values[3],
+                    "compute_capability": values[4],
+                }
+            )
     return rows
+
+
+def package_version(name: str) -> str | None:
+    try:
+        return importlib.metadata.version(name)
+    except importlib.metadata.PackageNotFoundError:
+        return None
+
+
+def disk_inventory() -> dict[str, int | str]:
+    root = Path.cwd().anchor or os.path.abspath(os.sep)
+    usage = shutil.disk_usage(root)
+    return {
+        "volume": root,
+        "total_bytes": usage.total,
+        "used_bytes": usage.used,
+        "free_bytes": usage.free,
+    }
 
 
 def main() -> None:
@@ -37,25 +82,60 @@ def main() -> None:
     parser.add_argument("--write", default="artifacts/machine_manifest.json")
     args = parser.parse_args()
 
-    manifest = {
-        "captured_at_utc": datetime.now(timezone.utc).isoformat(),
+    docker = run(["docker", "version", "--format", "{{json .}}"])
+    wsl_version = run(["wsl", "--version"])
+    wsl_distros = run(["wsl", "--list", "--quiet"])
+    wsl_installed = bool(wsl_distros["returncode"] == 0 and wsl_distros["output"])
+    manifest: dict[str, Any] = {
+        "captured_at_utc": datetime.now(UTC).isoformat(),
         "platform": platform.platform(),
         "system": platform.system(),
         "release": platform.release(),
         "python": sys.version,
         "cpu": platform.processor(),
+        "logical_cpu_count": os.cpu_count(),
+        "system_ram_bytes": None,
+        "disk": disk_inventory(),
         "gpu": gpu_inventory(),
         "tools": {
-            name: bool(shutil.which(name))
+            name: {"executable": shutil.which(name), "present": bool(shutil.which(name))}
             for name in ["git", "docker", "nvidia-smi", "wsl", "gh", "hf"]
         },
-        "docker_version": run(["docker", "version", "--format", "{{.Server.Version}}"]),
-        "wsl_version": run(["wsl", "--version"]),
+        "docker": {
+            "cli_present": bool(shutil.which("docker")),
+            "server_reachable": docker["returncode"] == 0,
+            "version_output": docker["output"] if docker["returncode"] == 0 else None,
+        },
+        "wsl": {
+            "executable_present": bool(shutil.which("wsl")),
+            "installed": wsl_installed,
+            "version": wsl_version["output"] if wsl_installed else None,
+            "distributions": wsl_distros["output"].splitlines() if wsl_installed else [],
+        },
+        "packages": {
+            name: package_version(name)
+            for name in [
+                "tracecalib-se",
+                "torch",
+                "transformers",
+                "accelerate",
+                "huggingface-hub",
+                "datasets",
+                "pandas",
+                "pyarrow",
+            ]
+        },
     }
+    try:
+        import psutil
+
+        manifest["system_ram_bytes"] = psutil.virtual_memory().total
+    except Exception:
+        pass
     try:
         import torch
         manifest["torch"] = {
-            "version": torch.__version__,
+            "version": str(torch.__version__),
             "cuda_available": torch.cuda.is_available(),
             "torch_cuda": torch.version.cuda,
             "device_count": torch.cuda.device_count(),

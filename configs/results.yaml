@@ -2,50 +2,78 @@ tables:
   run_accounting:
     primary_key: [condition]
     metrics: [requested, completed, valid, agent_failures, infrastructure_failures, provider_failures, exclusions]
+    manuscript_slot: tab:run-accounting
+    output_stem: run_accounting
   sample_characteristics:
     primary_key: [statistic]
+    metrics: [value]
+    manuscript_slot: tab:sample-characteristics
+    output_stem: sample_characteristics
   failure_prediction:
     rq: RQ1
     primary_key: [method]
     metrics: [auroc, auprc, brier, nll, ece, ace]
+    manuscript_slot: tab:failure-prediction
+    output_stem: failure_prediction
   early_warning:
     rq: RQ1
     primary_key: [method, checkpoint]
     checkpoints: [0.25, 0.50, 0.75, 1.00]
     metrics: [auroc, auprc, brier, ece, alert_precision, median_lead_steps, median_lead_minutes]
+    manuscript_slot: tab:early-warning
+    output_stem: early_warning
   condition_robustness:
     rq: RQ1
-    primary_key: [condition, method]
+    primary_key: [condition]
+    metrics: [best_baseline_name, best_baseline_auroc, best_baseline_ece, tracecalib_auroc, tracecalib_ece, delta_auroc, delta_ece, resolved_rate, valid_runs]
+    manuscript_slot: tab:condition-robustness
+    output_stem: condition_robustness
   stage_attribution:
     rq: RQ2
     primary_key: [method, domain]
     metrics: [macro_f1, top1, top2, stage_ece]
+    manuscript_slot: tab:attribution
+    output_stem: stage_attribution
   decomposition:
     rq: RQ2
     primary_key: [failure_family, uncertainty_component]
     metrics: [median_standardized_score, iqr_low, iqr_high, effect_size, adjusted_p]
+    manuscript_slot: tab:decomposition
+    output_stem: decomposition
   selective_control:
     rq: RQ3
     primary_key: [policy, cost_vector]
     metrics: [resolved_rate, failure_rate, abstention_rate, added_tokens, added_tests, wall_time, estimated_cost, utility]
+    manuscript_slot: tab:control
+    output_stem: selective_control
   action_effectiveness:
     rq: RQ3
     primary_key: [action]
     metrics: [eligible, invoked, useful, precision, paired_success_lift, added_cost]
+    manuscript_slot: tab:action-effectiveness
+    output_stem: action_effectiveness
   ablation:
     primary_key: [variant]
     metrics: [auroc, brier, ece, stage_macro_f1, control_utility]
+    manuscript_slot: tab:ablation
+    output_stem: ablation
   aidev:
     rq: RQ4
     primary_key: [review_category]
     metrics: [prevalence, classifier_f1, merge_odds_ratio, revision_rate_ratio, review_time_ratio, human_intervention_odds_ratio]
+    manuscript_slot: tab:aidev
+    output_stem: aidev
   model_portability:
     rq: RQ5
     primary_key: [target_model, access_regime, evaluation_mode]
     metrics: [valid_n, auroc, auprc, brier, ece, calibration_slope, calibration_intercept, auroc_retention, ece_degradation, success_cost_area_delta]
+    manuscript_slot: tab:model-portability
+    output_stem: model_portability
   resource_cost:
-    primary_key: [agent, model, condition]
+    primary_key: [agent_id, model_key, condition]
     metrics: [valid_runs, input_tokens, output_tokens, tool_calls, tests, gpu_hours, cpu_hours, wall_hours, estimated_cost_usd]
+    manuscript_slot: tab:cost
+    output_stem: resource_cost
 
 formats_required: [long_csv, formatted_csv, json, latex]
 confidence_interval: 0.95

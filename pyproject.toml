@@ -15,14 +15,17 @@ dependencies = [
   "typer>=0.12,<1",
   "rich>=13.8,<15",
   "httpx>=0.27,<1",
+  "PySocks>=1.7,<2",
   "huggingface-hub>=0.27,<1",
   "datasets>=3.0,<5",
   "pandas>=2.2,<3",
   "pyarrow>=17,<23",
+  "tiktoken>=0.9,<1",
 ]
 
 [project.optional-dependencies]
 ml = [
+  "joblib>=1.4,<2",
   "numpy>=2.0,<3",
   "scipy>=1.13,<2",
   "scikit-learn>=1.5,<2",
@@ -31,6 +34,11 @@ ml = [
 local = [
   "transformers>=4.51,<6",
   "accelerate>=1.2,<2",
+  "bitsandbytes==0.48.2; platform_system == 'Linux'",
+  "protobuf>=5,<7",
+  "sentencepiece>=0.2,<1",
+  "fastapi>=0.116,<1",
+  "uvicorn>=0.35,<1",
 ]
 dev = [
   "pytest>=8.3,<9",
@@ -39,13 +47,18 @@ dev = [
   "mypy>=1.13,<2",
   "pre-commit>=4,<5",
 ]
+reporting = [
+  "Jinja2>=3.1.6,<4",
+  "matplotlib>=3.9,<4",
+  "reportlab>=4.4,<5",
+]
 
 [tool.setuptools.packages.find]
 where = ["src"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-addopts = "-q"
+addopts = "-q --basetemp=.pytest-tmp"
 
 [tool.ruff]
 line-length = 100
@@ -56,6 +69,9 @@ select = ["E", "F", "I", "UP", "B"]
 
 [tool.mypy]
 python_version = "3.11"
+no_site_packages = true
+ignore_missing_imports = true
+disable_error_code = ["import-untyped"]
 warn_unused_ignores = true
 warn_redundant_casts = true
 check_untyped_defs = true

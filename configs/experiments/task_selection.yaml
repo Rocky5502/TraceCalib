@@ -1,0 +1,46 @@
+status: CANDIDATE_PENDING_FEASIBILITY_AND_AMBIGUITY_REVIEW
+dataset: swebench_verified
+selection_seed: 20260826
+include_all_pilot_tasks: true
+partitions:
+  train:
+    django/django: 20
+    matplotlib/matplotlib: 10
+    pydata/xarray: 10
+    pylint-dev/pylint: 9
+    pallets/flask: 1
+  calibration:
+    scikit-learn/scikit-learn: 10
+    pytest-dev/pytest: 8
+    mwaskom/seaborn: 2
+  test:
+    sympy/sympy: 10
+    sphinx-doc/sphinx: 8
+    astropy/astropy: 7
+    psf/requests: 5
+condition_subsets:
+  ambiguous_specification:
+    train: 14
+    calibration: 6
+    test: 20
+    include_all_pilot_tasks: true
+  retrieval_degradation:
+    train: 14
+    calibration: 6
+    test: 20
+    match_subset: ambiguous_specification
+    include_all_pilot_tasks: true
+  repeated_seeds:
+    train: 15
+    calibration: 6
+    test: 9
+api_subset:
+  partition: test
+  source_condition_subset: ambiguous_specification
+  tasks: 20
+  include_partition_pilot_tasks: true
+guards:
+  - repository membership determines exactly one partition
+  - no gold patch, test patch, or resolution outcome is used for selection
+  - variants, conditions, seeds, reruns, and interventions inherit the original task partition
+  - candidate becomes frozen only after image feasibility and new ambiguity solvability review pass

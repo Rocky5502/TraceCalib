@@ -13,6 +13,8 @@ class TableContract:
     primary_key: tuple[str, ...]
     metrics: tuple[str, ...]
     rq: str | None = None
+    manuscript_slot: str | None = None
+    output_stem: str | None = None
 
 
 def load_contracts(path: str | Path = "configs/results.yaml") -> dict[str, TableContract]:
@@ -26,6 +28,8 @@ def load_contracts(path: str | Path = "configs/results.yaml") -> dict[str, Table
             primary_key=tuple(spec.get("primary_key", [])),
             metrics=tuple(spec.get("metrics", [])),
             rq=spec.get("rq"),
+            manuscript_slot=spec.get("manuscript_slot"),
+            output_stem=spec.get("output_stem"),
         )
     return contracts
 

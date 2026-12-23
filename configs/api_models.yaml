@@ -1,0 +1,46 @@
+schema_version: 1
+status: DRAFT_NO_BILLABLE_RUNS
+frozen_at_utc: null
+secret_policy:
+  source: local_environment_only
+  print_credentials: false
+  commit_credentials: false
+  prelaunch_secret_scan_required: true
+  exposed_credentials_permitted: false
+models:
+  - provider: openai
+    model: ${OPENAI_MODEL}
+    version: pending_provider_verification
+    access_date_utc: null
+    temperature: 0.0
+    max_tokens: 4096
+    cost_tracking: per_request_tokens_and_usd
+    privacy_settings: pending_account_verification
+    enabled: false
+  - provider: anthropic
+    model: ${ANTHROPIC_MODEL}
+    version: pending_provider_verification
+    access_date_utc: null
+    temperature: 0.0
+    max_tokens: 4096
+    cost_tracking: per_request_tokens_and_usd
+    privacy_settings: pending_account_verification
+    enabled: false
+  - provider: deepseek
+    model: ${DEEPSEEK_MODEL}
+    version: pending_provider_verification
+    access_date_utc: null
+    temperature: 0.0
+    max_tokens: 4096
+    cost_tracking: per_request_tokens_and_usd
+    privacy_settings: pending_account_verification
+    enabled: false
+  - provider: google
+    model: ${GEMINI_MODEL}
+    version: pending_provider_verification
+    access_date_utc: null
+    temperature: 0.0
+    max_tokens: 4096
+    cost_tracking: per_request_tokens_and_usd
+    privacy_settings: pending_account_verification
+    enabled: false

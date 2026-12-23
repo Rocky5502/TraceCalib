@@ -13,19 +13,28 @@ datasets:
 
   aidev:
     repo_id: hao-li/AIDev
-    revision: 68ed5f4
+    revision: 68ed5f4b80d27a9e057fc57567f38bd322ac73ec
     repo_type: dataset
     purpose: rq4
     license: cc-by-4.0
     allow_patterns:
       - README.md
+      - data_table.md
       - all_pull_request.parquet
       - all_repository.parquet
       - pr_comments.parquet
-      - pr_review_comments.parquet
+      - pr_review_comments_v2.parquet
       - pr_reviews.parquet
+      - pr_commits.parquet
+      - pr_timeline.parquet
       - pull_request.parquet
       - repository.parquet
+      - user.parquet
+    known_file_sha256:
+      pr_review_comments_v2.parquet: a0739f9c808fa1c720037e162efa27baadeedb7180ea94a22dad5062adc71be8
+      pr_commits.parquet: 339228e250d420cd20ffe4b90583d57040263427ea605c1c039631b8ca2bfb4f
+      pr_timeline.parquet: 9f45c52c0a7ffa4395ea6c7ce5beb993b3dfb2425ef3848c6d28e2e96471a6f8
+      user.parquet: 1a3198503d7207c32d14f8767886ee56f1b9aecc59dcfc3319edb26123680a83
 
 policy:
   commit_raw_data_to_git: false

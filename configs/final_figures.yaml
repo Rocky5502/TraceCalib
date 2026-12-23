@@ -1,0 +1,47 @@
+schema_version: 1
+status: FROZEN_PIPELINE_CONTRACTS_NO_RESULTS
+style:
+  width_inches: 7.25
+  height_inches: 4.2
+  font: Helvetica
+  background: "#FFFFFF"
+  ink: "#171717"
+  grid: "#E4E7E5"
+  palette: ["#1F6F5F", "#5E6462", "#9EA3A1", "#171717", "#C84B31"]
+figures:
+  rq1_early_warning:
+    output: fig5_rq1_early_warning.pdf
+    manuscript_slot: fig:rq1-early-warning
+    chart: multi_series_line_with_ci
+    required_columns: [method, checkpoint, risk, ci_low, ci_high, n]
+    caption: Failure risk across observed trajectory progress. Lines show frozen test estimates and intervals show repository-grouped 95% confidence intervals.
+  rq1_reliability:
+    output: fig6_rq1_reliability.pdf
+    manuscript_slot: fig:rq1-reliability
+    chart: reliability_line_with_ci
+    required_columns: [method, predicted_probability, observed_failure_rate, ci_low, ci_high, n]
+    caption: Reliability of predicted failure risk. The diagonal denotes perfect calibration; intervals show repository-grouped 95% confidence intervals.
+  rq2_decomposition:
+    output: fig7_rq2_decomposition.pdf
+    manuscript_slot: fig:rq2-decomposition
+    chart: normalized_confusion_heatmap
+    required_columns: [true_stage, predicted_stage, proportion, n]
+    caption: Normalized failure-stage attribution matrix on the frozen adjudicated evaluation subset. Rows are human-adjudicated stages and columns are predicted stages; each row sums to one.
+  rq3_frontiers:
+    output: fig9_rq3_selective_control.pdf
+    manuscript_slot: fig:rq3-frontiers
+    chart: paired_frontier_panels_with_ci
+    required_columns: [panel, series, x, y, ci_low, ci_high, n]
+    caption: Selective-control tradeoffs under the frozen matched-budget protocol. The left panel shows success versus normalized added cost and the right panel shows selective risk versus coverage; intervals are repository-grouped 95% confidence intervals.
+  rq4_adjusted_associations:
+    output: fig10_rq4_adjusted_associations.pdf
+    manuscript_slot: fig:rq4-external-validation
+    chart: faceted_forest_with_ci
+    required_columns: [category, outcome, effect, ci_low, ci_high, n]
+    caption: Adjusted associations between validated uncertainty categories and review-friction outcomes. Points are prespecified effect measures and bars are 95% confidence intervals.
+  rq5_portability:
+    output: fig11_rq5_model_portability.pdf
+    manuscript_slot: fig:rq5-model-portability
+    chart: faceted_dot_interval
+    required_columns: [target_model, access_regime, auroc_delta, auroc_ci_low, auroc_ci_high, ece_delta, ece_ci_low, ece_ci_high, valid_n]
+    caption: Portability under held-out model families and the separately frozen API tier. Points show transfer changes with repository-grouped 95% confidence intervals.

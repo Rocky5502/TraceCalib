@@ -1,19 +1,22 @@
 .PHONY: install validate test lint preflight data pilot smoke-rq5 rq5
 
+PUBLIC_TESTS := tests/test_schema.py tests/test_adapters.py tests/test_prefix_features.py \
+	tests/test_chat_messages.py tests/test_metrics.py tests/test_rq5.py
+
 install:
-	python -m pip install -e '.[dev,ml]'
+	python -m pip install -r requirements.txt
 
 validate:
 	python scripts/validate_config.py
 
 test:
-	pytest
+	python -m pytest $(PUBLIC_TESTS)
 
 lint:
-	ruff check src scripts tests
+	python -m ruff check src scripts/validate_config.py scripts/smoke_rq5.py $(PUBLIC_TESTS)
 
 preflight:
-	python scripts/preflight.py --write artifacts/machine_manifest.json
+	python scripts/preflight.py --write artifacts/private/machine_manifest.json
 
 data:
 	python scripts/download_datasets.py --all

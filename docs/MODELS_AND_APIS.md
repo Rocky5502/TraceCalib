@@ -19,7 +19,11 @@ Use as a primary local model. Keep the official tokenizer/chat template and reco
 ### Gemma 3 12B IT
 `google/gemma-3-12b-it`
 
-Use as the larger local robustness model. Access requires acceptance of the Gemma usage license on Hugging Face. Freeze the exact revision after access is confirmed.
+Pinned revision: `96b6f1eccf38110c56df3a15bffe176da04bfd80`.
+
+Use as the larger local robustness model under the accepted Gemma usage license. Serve the
+verified local snapshot with bitsandbytes NF4 double quantization and BF16 compute, matching
+the other primary local models' serving policy.
 
 ## Secondary API reference tier
 
@@ -27,10 +31,14 @@ The API tier exists to test whether conclusions transfer to stronger/different p
 
 - OpenAI `gpt-5.6-terra`
 - Anthropic `claude-sonnet-5`
-- DeepSeek `deepseek-v4-flash`
+- DeepSeek `deepseek-flash` (documented served identity: `DeepSeek-V4.1-Flash`; compatibility
+  accessed 2026-09-20 under `rq5-api-deepseek-canonical-endpoint-v1`)
 - Google `gemini-3.7-flash`
 
-Use a frozen, preregistered subset after the local pilot. Record provider model ID, date, request ID where available, reasoning/effort mode, sampling parameters, context window, input/output tokens, latency, retries, and pricing snapshot.
+Use the frozen 912-cell secondary protocol only after explicit MAIN authorization and TEST opening.
+Record provider model ID, date, request ID where available, reasoning/effort mode, sampling
+parameters, context window, input/output tokens, latency, retries, and pricing snapshot. Legacy
+DeepSeek alias records are historical evidence and are never rewritten.
 
 ## Fairness rule
 

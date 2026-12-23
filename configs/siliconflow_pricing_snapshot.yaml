@@ -1,0 +1,46 @@
+schema_version: 1
+provider: SiliconFlow
+currency: CNY
+unit: per_million_tokens
+retrieved_at_utc: '2026-10-04T06:20:25Z'
+source: https://siliconflow.cn/pricing
+column_interpretation:
+  first: input
+  second: output
+  third: cached_input
+models:
+  deepseek-ai/DeepSeek-V4-Flash:
+    pricing_schedule_timezone: Asia/Shanghai
+    off_peak_02_00_to_08_00:
+      input: 1.50
+      output: 4.50
+      cached_input: 0.15
+    standard_00_00_to_02_00_and_08_00_to_24_00:
+      input: 3.00
+      output: 9.00
+      cached_input: 0.30
+    budget_guard_rate:
+      input: 3.00
+      output: 9.00
+      cached_input: 0.30
+  Qwen/Qwen3.8-27B:
+    input: 3.00
+    output: 12.00
+    cached_input: null
+    budget_guard_rate:
+      input: 3.00
+      output: 12.00
+      cached_input: 3.00
+  zai-org/GLM-5.3:
+    input: 8.00
+    output: 28.00
+    cached_input: 2.00
+    budget_guard_rate:
+      input: 8.00
+      output: 28.00
+      cached_input: 2.00
+budget:
+  synthetic_smoke_hard_ceiling_cny: 1.00
+  first_balanced_tranche_hard_ceiling_cny: 100.00
+  full_extension_hard_ceiling_cny: 1000.00
+  action_at_ceiling: stop_preserve_and_require_append_only_authorization

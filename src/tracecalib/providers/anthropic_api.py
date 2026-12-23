@@ -35,10 +35,16 @@ class AnthropicProvider(BaseProvider):
             "content-type": "application/json",
         }
         with httpx.Client(timeout=self.timeout) as client:
-            response = client.post("https://api.anthropic.com/v1/messages", headers=headers, json=payload)
+            response = client.post(
+                "https://api.anthropic.com/v1/messages", headers=headers, json=payload
+            )
             response.raise_for_status()
         data = response.json()
-        text = "".join(block.get("text", "") for block in data.get("content", []) if block.get("type") == "text")
+        text = "".join(
+            block.get("text", "")
+            for block in data.get("content", [])
+            if block.get("type") == "text"
+        )
         usage = data.get("usage", {})
         return GenerationResponse(
             text=text,

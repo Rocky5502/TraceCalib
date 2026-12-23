@@ -1,0 +1,39 @@
+schema_version: rq2-stage-target-v1
+status: REVIEW_IN_PROGRESS
+unit: one unresolved baseline trajectory
+construct: dominant actionable stage contributing to terminal task failure
+primary_labels:
+  - specification
+  - retrieval
+  - planning
+  - generation
+  - execution
+  - repair
+  - other
+  - unclear_multi_causal
+secondary_labels:
+  - specification
+  - retrieval
+  - planning
+  - generation
+  - execution
+  - repair
+  - other
+resolved_trajectory_rule: excluded from the failure-stage attribution target population
+controlled_condition_rule: partial supervision only; never copied into true_stage
+event_stage_rule: evidence location only; never copied into true_stage
+review:
+  reviewer_a_mode: ai_assisted_human_review
+  reviewer_a_unaided_independence_claim_permitted: false
+  reviewer_b_mode: independent_recommendation_blind_human_review
+  reviewer_b_ai_recommendation_before_initial_lock: false
+  agreement_reporting: assisted_human_vs_independent_human
+  require_evidence_event_ids: true
+  require_rationale: true
+  permit_secondary_labels: true
+  disagreement_resolution: human_adjudication_after_both_labels_lock
+partition_workflow:
+  train: label_lock_before_model_fit
+  calibration: label_lock_before_threshold_or_calibration_selection
+  test: model_and_calibrator_lock_before_failure_packet_generation_and_human_label_lock
+sealed_test_outcomes_available_to_training_code: false

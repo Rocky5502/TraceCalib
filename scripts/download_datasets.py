@@ -3,10 +3,10 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
-from huggingface_hub import snapshot_download
+from huggingface_hub import HfApi, snapshot_download
 
 from tracecalib.config import load_yaml
 
@@ -33,7 +33,13 @@ def download(name: str, spec: dict, root: Path) -> dict:
     files = []
     for path in sorted(local.rglob("*")):
         if path.is_file() and ".cache" not in path.parts:
-            files.append({"path": str(path.relative_to(local)), "bytes": path.stat().st_size, "sha256": sha256(path)})
+            files.append(
+                {
+                    "path": path.relative_to(local).as_posix(),
+                    "bytes": path.stat().st_size,
+                    "sha256": sha256(path),
+                }
+            )
     known = spec.get("known_file_sha256", {})
     mismatches = []
     by_path = {row["path"]: row["sha256"] for row in files}
@@ -42,11 +48,22 @@ def download(name: str, spec: dict, root: Path) -> dict:
             mismatches.append({"path": rel, "expected": expected, "actual": by_path.get(rel)})
     if mismatches:
         raise RuntimeError(f"Checksum mismatch for {name}: {mismatches}")
+    resolved_revision = (
+        HfApi()
+        .repo_info(
+            repo_id=spec["repo_id"],
+            repo_type=spec.get("repo_type", "dataset"),
+            revision=spec["revision"],
+        )
+        .sha
+    )
     return {
         "name": name,
         "repo_id": spec["repo_id"],
-        "revision": spec["revision"],
-        "captured_at_utc": datetime.now(timezone.utc).isoformat(),
+        "requested_revision": spec["revision"],
+        "revision": resolved_revision,
+        "resolved_revision": resolved_revision,
+        "captured_at_utc": datetime.now(UTC).isoformat(),
         "files": files,
     }
 

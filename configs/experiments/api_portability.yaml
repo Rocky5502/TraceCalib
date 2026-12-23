@@ -1,0 +1,63 @@
+name: rq5_api_portability_v2_2_canonical_endpoint
+status: FROZEN_READY_MAIN_UNAUTHORIZED
+
+gateway:
+  base_url: https://api.zhizengzeng.com/v1
+  endpoint: /chat/completions
+  authentication: bearer_from_private_file
+
+models:
+  openai: gpt-5.6-terra
+  anthropic: claude-sonnet-5
+  deepseek: deepseek-flash
+  google: gemini-3.7-flash
+
+request_contract:
+  temperature: 0.0
+  max_tokens: 1024
+  stream: false
+  response_format: plain_text
+  seed: omitted_for_cross_provider_compatibility
+  top_p: omitted_provider_default
+  reasoning_mode: omitted_provider_default
+  provider_specific_parameters_allowed: false
+  request_timeout_seconds: 180
+
+agent_contract:
+  agent: mini_swe_agent
+  step_limit: 12
+  wall_time_limit_seconds: 1200
+  task_environment_network: disabled
+  common_black_box_features_only: true
+
+subset:
+  source: artifacts/study_task_manifest.json
+  partition: test
+  tasks: 20
+  conditions: [clean, ambiguous_specification, retrieval_degradation]
+  trajectories_per_model: 60
+  total_trajectories: 240
+
+budget:
+  source: artifacts/api_budget_candidate.json
+  hard_ceiling_cny: 424.96
+  stop_check: before_each_request
+  unexecuted_cells: N/A
+
+execution_gates:
+  require_protocol_frozen: true
+  require_all_ambiguity_cases_human_approved: true
+  require_exact_model_ids_available: true
+  require_gateway_preflight_pass: true
+  require_budget_ledger: true
+  billable_smoke_before_gates: false
+  provider_ranking_is_objective: false
+
+prospective_amendments:
+  deepseek:
+    amendment_id: rq5-api-deepseek-canonical-endpoint-v1
+    amendment_sha256: d5d202e6ae3f1725ce908a976a7246897fd215d1b52ff180774764e4fb72e096
+    documented_served_model: DeepSeek-V4.1-Flash
+    compatibility_access_date: 2026-09-20
+    historical_legacy_alias_records_rewritten: false
+    main_execution_authorized: false

@@ -1,5 +1,5 @@
-generated_for: bootstrap
-status: PRE_FREEZE
+generated_for: post_pilot_acquisition
+status: AIDEV_ACQUIRED_AND_HASH_VERIFIED
 sources:
   swebench_verified:
     repo_id: princeton-nlp/SWE-bench_Verified
@@ -7,7 +7,9 @@ sources:
     test_parquet_sha256: a45b1fe4e2f0c8390b2b2938ac83e92ed5979000856808f3679c07812e9e6dcd
   aidev:
     repo_id: hao-li/AIDev
-    revision: 68ed5f4
+    revision: 68ed5f4b80d27a9e057fc57567f38bd322ac73ec
+    acquisition_manifest: data/manifests/downloaded/aidev.json
+    data_quality_artifact: artifacts/aidev_data_quality.json
 notes:
   - Freeze a full resolved commit SHA and local file hashes during acquisition.
   - Never update these revisions silently after the pilot.

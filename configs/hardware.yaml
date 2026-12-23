@@ -1,23 +1,27 @@
 host:
   os: Windows 11
-  system_ram_gb: 64
+  windows_build: 26200
+  cpu: Intel Core Ultra 9 285K
+  logical_cpu_count: 24
+  system_ram_gb: 63.4
   execution_preference: WSL2
   docker_required_for_swebench: true
 
 gpu:
   user_reported_count: 2
-  exact_count: null
+  exact_count: 1
   captured_device_name: NVIDIA GeForce RTX 5070 Ti
   captured_device_memory_gib: 15.92
-  exact_inventory_status: TO_VERIFY_WITH_PREFLIGHT
+  exact_inventory_status: VERIFIED_2026_08_25
 
 software:
-  python: TO_VERIFY
-  pytorch: TO_VERIFY
-  cuda_runtime: TO_VERIFY
-  nvidia_driver: TO_VERIFY
-  wsl_distribution: TO_VERIFY
-  docker: TO_VERIFY
+  python: 3.11.9
+  pytorch: 2.13.0+cpu
+  cuda_runtime: unavailable_in_installed_pytorch
+  nvidia_driver: 591.86
+  nvidia_reported_cuda: 13.1
+  wsl_distribution: NOT_INSTALLED
+  docker: NOT_INSTALLED
 
 policy:
   manuscript_uses_detected_values_only: true

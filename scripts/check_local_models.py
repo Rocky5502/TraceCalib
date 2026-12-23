@@ -1,11 +1,12 @@
 from __future__ import annotations
 
+import argparse
 import json
 import os
 from pathlib import Path
+from typing import Any
 
 from huggingface_hub import scan_cache_dir
-
 
 TARGETS = {
     "Qwen/Qwen3-8B": os.getenv("LOCAL_QWEN_PATH"),
@@ -15,7 +16,16 @@ TARGETS = {
 
 
 def main() -> None:
-    found: dict[str, dict] = {model: {"explicit_path": path, "exists": bool(path and Path(path).exists())} for model, path in TARGETS.items()}
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--write", type=Path)
+    args = parser.parse_args()
+    found: dict[str, dict[str, Any]] = {
+        model: {
+            "explicit_path": path,
+            "explicit_path_exists": bool(path and Path(path).exists()),
+        }
+        for model, path in TARGETS.items()
+    }
     try:
         cache = scan_cache_dir()
         repos = {repo.repo_id: repo for repo in cache.repos if repo.repo_type == "model"}
@@ -24,10 +34,17 @@ def main() -> None:
             found[model]["hf_cache"] = bool(repo)
             if repo:
                 found[model]["revisions"] = sorted(rev.commit_hash for rev in repo.revisions)
+                found[model]["snapshot_paths"] = sorted(
+                    str(rev.snapshot_path) for rev in repo.revisions
+                )
                 found[model]["size_on_disk"] = repo.size_on_disk
     except Exception as exc:
         found["_cache_scan_error"] = {"error": repr(exc)}
-    print(json.dumps(found, indent=2))
+    payload = json.dumps(found, indent=2)
+    if args.write:
+        args.write.parent.mkdir(parents=True, exist_ok=True)
+        args.write.write_text(payload + "\n", encoding="utf-8")
+    print(payload)
 
 
 if __name__ == "__main__":

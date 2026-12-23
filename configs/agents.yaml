@@ -1,16 +1,35 @@
 agents:
   mini_swe_agent:
     upstream: https://github.com/SWE-agent/mini-swe-agent
-    revision: null
+    revision: 25941c89cfbc91eb40b3f8756348c91d9977d57e
+    local_path: external/mini-swe-agent
     role: interactive_trace_friendly
     stage_adapter: mini_swe
   agentless:
     upstream: https://github.com/OpenAutoCoder/Agentless
-    revision: null
+    revision: 5ce5888b9f149beaace393957a55ea8ee46c9f71
+    local_path: external/Agentless
     role: localization_repair_validation
     stage_adapter: agentless
+    protocol_parameters:
+      top_n: 3
+      context_window: 5
+      max_repair_samples: 3
+      localization_prompt_token_cap_tiktoken: 12000
+      local_request_timeout_seconds: 900
+      local_request_max_retries: 0
 
 policy:
   pin_git_sha_before_pilot: true
   modify_upstream_in_place: false
   store_upstream_under_external: true
+
+benchmark_harness:
+  upstream: https://github.com/princeton-nlp/SWE-bench
+  revision: 2f621d545de944b174bf81894d9d11936b5bb8ae
+  local_path: external/SWE-bench-compat
+  compatibility: frozen_2024_verified_parquet_schema
+  current_upstream_reference:
+    revision: 7a21e05772954cc81471ae19d56f436cecf43c54
+    local_path: external/SWE-bench
+    status: incompatible_with_frozen_parquet_schema
